@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06121f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SwimTimer">
+<title>SwimTimer – Yüzme Kronometresi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🏊</text></svg>">
+<style>
+:root{--bg:#06121f;--card:#0d2238;--card2:#12304d;--line:#1d4268;--tx:#e8f4ff;--mut:#7fa3c4;--acc:#22d3ee;--go:#16a34a;--warn:#d97706;--bad:#dc2626;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
+h2{margin:6px 0 12px;font-size:22px}h3{margin:0 0 10px}h4{margin:14px 0 8px}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(6,18,31,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px}.who{color:var(--mut);font-size:13px}
+main{padding:12px 14px 100px;max-width:640px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#081a2b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}nav button.on{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0}
+.muted{color:var(--mut)}.sm{font-size:13px}.pad{padding:6px 0}
+.empty{color:var(--mut);text-align:center;padding:28px 10px;border:1px dashed var(--line);border-radius:var(--r);margin:10px 0}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
+input,select,textarea{width:100%;background:#071a2d;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;margin:0}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;margin:6px 0}.row>*{flex:1}.row>.btn{flex:0 0 auto}
+.row3{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:8px;margin:8px 0 2px}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer;min-height:46px}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}
+.btn.pri{background:var(--acc);color:#032230;border-color:var(--acc)}
+.btn.go{background:var(--go);border-color:var(--go)}.btn.warn{background:var(--warn);border-color:var(--warn)}
+.btn.bad,.mini.bad{background:transparent;color:#fca5a5;border-color:var(--bad)}
+.btn.big{min-height:58px;font-size:18px}.btn.full{width:100%;margin-top:8px}
+.mini{background:none;border:1px solid var(--line);border-radius:10px;color:var(--mut);padding:6px 10px;font-size:13px}
+.clockbox{text-align:center;padding:8px 0 4px}
+.clock{font-size:clamp(52px,17vw,92px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--acc);line-height:1.05}
+.sub{color:var(--mut);font-size:14px}
+.ctrl{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
+.lane{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0}
+.lane.done{border-color:var(--go)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ltm{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.lb{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:10px 0}
+.btn.lap{min-height:88px;font-size:28px;background:#0e7490;border-color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn.lap small{font-size:12px;font-weight:500;opacity:.8}
+.side{display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.cur{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.stat{font-size:13px;color:var(--mut);margin-bottom:6px}.stat b{color:var(--tx)}
+.lf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lf .bad{margin-left:auto}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.mt{background:#071a2d;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.mt small{display:block;color:var(--mut);font-size:11px}
+.mt b{font-size:17px;font-variant-numeric:tabular-nums}
+.mt i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.tc{width:100%;height:auto;display:block;margin:8px 0}
+.tc text{fill:var(--mut);font-size:9px}
+.tc-line{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.tc-tg{stroke:var(--warn);stroke-dasharray:5 3;stroke-width:1.5}
+.tc-avg{stroke:var(--mut);stroke-dasharray:1 3;stroke-width:1.5}
+.tc-dot{fill:var(--acc)}.tc-dot.ok{fill:#4ade80}.tc-dot.no{fill:#fca5a5}
+.okc{color:#4ade80}.overc,.over{color:#fca5a5}
+.pill{font-size:11px;background:var(--go);border-radius:20px;padding:2px 8px;font-weight:700}.pill.pr{background:#a16207;margin:4px 0;display:inline-block}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th{color:var(--mut);font-weight:500;text-align:left;padding:4px 4px;font-size:12px}
+.tbl td{padding:6px 4px;border-top:1px solid var(--line)}
+.tbl tr.best td{color:#4ade80}.tbl tr.worst td{color:#fca5a5}
+.tbl .pos{color:#4ade80}.tbl .neg{color:#fca5a5}.tbl .nt{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:8px 0;cursor:pointer}
+.item .res3{font-size:13px;color:var(--mut);margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;color:var(--mut)}.chip.on{background:var(--acc);color:#032230;border-color:var(--acc)}
+.note{background:#0a2a44;border-left:3px solid var(--acc);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap}
+.note .nh{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin-bottom:4px}
+.tag{background:var(--card2);border-radius:10px;padding:1px 8px;font-size:11px;color:var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));position:relative;border:1px solid var(--line)}
+.sheet .x{position:absolute;right:12px;top:12px;background:var(--card2);border:0;border-radius:50%;width:34px;height:34px;color:var(--tx)}
+.res{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.rh{display:flex;align-items:center;gap:8px}.rt{margin-left:auto;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.medal{font-size:20px;min-width:26px}
+.stars{color:#fbbf24;letter-spacing:2px}
+.stbtn{background:none;border:0;font-size:28px;color:#fbbf24;padding:2px 4px}
+.lane-s{border-top:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;color:var(--acc);padding:6px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#071a2d;border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
+.seg button{border:0;background:none;border-radius:9px;padding:10px;color:var(--mut);font-weight:700}.seg button.on{background:var(--acc);color:#032230}
+.auth{max-width:420px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 18px 30px;text-align:center}
+.auth .card{text-align:left}.auth .logo{font-size:64px}.auth h1{margin:0}.err{color:#fca5a5;min-height:20px;margin:8px 0;font-size:14px}
+.sw{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:15px;margin:8px 0}.sw input{width:22px;height:22px}
+.bar{height:8px;background:#071a2d;border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#0b3b5c;border:1px solid var(--acc);padding:10px 16px;border-radius:12px;z-index:100;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+const MAX_LAPS=1000, MAX_LANES=8;
+const STROKES=['Serbest','Sırtüstü','Kurbağalama','Kelebek','Karışık','Bacak','Kol','Diğer'];
+const TAGS=['Genel','Teknik','Kondisyon','Yarış','Sağlık','Hedef','Devamsızlık'];
+const MED=['🥇','🥈','🥉'];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Kayıt başarısız: depolama dolu olabilir, yedek alıp eski kayıtları sil');return false}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let user=null,data=null,timer=null,tab='timer',sv={stars:{}},ui={nf:'all',nq:'',sq:'',sf:'',back:null,imode:'merge'};
+
+/* ---------- yardımcılar ---------- */
+function fmt(ms,forceMin){ms=Math.max(0,Math.round(ms));const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,c=Math.floor(ms%1000/10),p=n=>String(n).padStart(2,'0');
+ return h?`${h}:${p(m)}:${p(s)}.${p(c)}`:(m||forceMin)?`${m}:${p(s)}.${p(c)}`:`${s}.${p(c)}`}
+const dFull=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dShort=t=>new Date(t).toLocaleDateString('tr-TR');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+let tt;function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
+function modal(html){const m=document.createElement('div');m.className='ov';m.innerHTML=`<div class="sheet"><button class="x" data-act="close">✕</button>${html}</div>`;document.body.appendChild(m);return m}
+const closeAll=()=>$$('.ov').forEach(o=>o.remove());
+function afterChange(){closeAll();ui.back?ui.back():show()}
+function askText(title,val='',multi=false){return new Promise(res=>{const ml=modal(`<h3>${esc(title)}</h3>${multi?`<textarea id="ask" rows="4">${esc(val)}</textarea>`:`<input id="ask" value="${esc(val)}">`}<div class="row"><button class="btn" id="ask-c">İptal</button><button class="btn pri" id="ask-ok">Tamam</button></div>`);
+ const i=$('#ask',ml);i.focus();const done=v=>{ml.remove();res(v)};$('.x',ml).removeAttribute('data-act');$('.x',ml).onclick=()=>done(null);$('#ask-c',ml).onclick=()=>done(null);$('#ask-ok',ml).onclick=()=>done(i.value.trim())})}
+async function saveFile(name,text,type,share){const blob=new Blob([text],{type});
+ if(share){try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}
+async function saveToFolder(name,text){try{const d=await window.showDirectoryPicker({mode:'readwrite'});const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();return true}catch(e){return false}}
+
+/* ---------- veri ---------- */
+const defData=()=>({v:1,swimmers:[],sessions:[],notes:[],settings:{wake:true,autoBackup:false,lastBackup:0,pool:25,stroke:'Serbest',distance:100}});
+const defTimer=()=>({running:false,start:0,acc:0,lanes:[],meta:{title:'',stroke:data.settings.stroke,distance:data.settings.distance,pool:data.settings.pool}});
+const saveData=()=>LS.set('sw_data_'+user,data);
+const saveTimer=()=>LS.set('sw_timer_'+user,timer);
+const el=()=>timer.running?timer.acc+Date.now()-timer.start:timer.acc;
+const lane=id=>timer.lanes.find(l=>l.id===id);
+const laneFinal=l=>l.final!=null?l.final:(l.laps.length?l.laps[l.laps.length-1]:null);
+const rank=ls=>[...ls].sort((a,b)=>(a.final??1e15)-(b.final??1e15));
+function lapStat(laps){const d=laps.map((t,i)=>t-(i?laps[i-1]:0));let mn=Infinity,sum=0;d.forEach(x=>{if(x<mn)mn=x;sum+=x});return{min:mn,avg:sum/d.length}}
+
+/* ---------- hedef süre & tempo analizi ---------- */
+function parseTime(s){s=String(s).trim().replace(',','.');if(!s)return null;const p=s.split(':').map(Number);if(p.length>3||p.some(x=>!isFinite(x)||x<0))return NaN;let sec=0;p.forEach(x=>sec=sec*60+x);return sec>0?Math.round(sec*1000):NaN}
+const sg=ms=>(ms>=0?'+':'−')+(Math.abs(ms)/1000).toFixed(2);
+function tempoChart(d,target,avg){const W=320,H=130,L=40,R=8,T=10,B=18,n=d.length;
+ let lo=Math.min(...d),hi=Math.max(...d);if(target){lo=Math.min(lo,target);hi=Math.max(hi,target)}
+ const rl=lo,rh=hi,pad=(hi-lo)*.15||200;lo=Math.max(0,lo-pad);hi+=pad;
+ const x=i=>L+(n>1?i*(W-L-R)/(n-1):0),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+ const pts=d.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+ const dots=n<=40?d.map((v,i)=>`<circle class="tc-dot ${target?(v<=target?'ok':'no'):''}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3"/>`).join(''):'';
+ return `<svg viewBox="0 0 ${W} ${H}" class="tc" role="img" aria-label="Tur süreleri grafiği">
+ <text x="2" y="${(y(rh)+3).toFixed(1)}">${fmt(rh)}</text><text x="2" y="${(y(rl)+3).toFixed(1)}">${fmt(rl)}</text>
+ <line class="tc-avg" x1="${L}" x2="${W-R}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/>
+ ${target?`<line class="tc-tg" x1="${L}" x2="${W-R}" y1="${y(target).toFixed(1)}" y2="${y(target).toFixed(1)}"/>`:''}
+ <polyline class="tc-line" points="${pts}"/>${dots}
+ <text x="${L}" y="${H-4}">1</text><text x="${W-R}" y="${H-4}" text-anchor="end">${n}. tur</text></svg>`}
+function tempoHtml(laps,o={}){
+ if(laps.length<2)return'<div class="muted sm pad">Tempo analizi için en az 2 tur gerekli.</div>';
+ const d=laps.map((t,i)=>t-(i?laps[i-1]:0)),n=d.length,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const avg=mean(d),sd=Math.sqrt(mean(d.map(x=>(x-avg)**2))),cv=sd/avg*100,mn=Math.min(...d),mx=Math.max(...d);
+ const h=Math.floor(n/2),a1=mean(d.slice(0,h)),a2=mean(d.slice(n-h)),sp=a2-a1,spp=sp/a1*100;
+ let slope=0;if(n>=3){const m=(n-1)/2;let nu=0,de=0;d.forEach((y,i)=>{nu+=(i-m)*(y-avg);de+=(i-m)**2});slope=nu/de}
+ const drift=n>=3?slope*(n-1)/avg*100:0;
+ const splitL=Math.abs(spp)<1?'Dengeli':sp<0?'Negatif split':'Pozitif split';
+ const trendL=n<3?'—':drift>2?'Yavaşlıyor':drift<-2?'Hızlanıyor':'Sabit';
+ const consL=cv<2?'Çok tutarlı':cv<4?'İyi':'Dalgalı';
+ const hit=o.target?d.filter(x=>x<=o.target).length:0,avg2=n>=3?mean(d.slice(1)):null,exp=o.exp||0;
+ const tiles=[
+  ['Ortalama tur',fmt(avg),o.target?`hedefe göre ${sg(avg-o.target)} sn`:''],
+  avg2!=null?['İlk tur hariç ort.',fmt(avg2),'dalış/çıkış hariç']:null,
+  ['En iyi / en yavaş',`${fmt(mn)} / ${fmt(mx)}`,`fark ${(Math.abs(mx-mn)/1000).toFixed(2)} sn`],
+  ['Tutarlılık',consL,`±${(sd/1000).toFixed(2)} sn · %${cv.toFixed(1)}`],
+  ['1. yarı → 2. yarı',`${fmt(a1)} → ${fmt(a2)}`,`${splitL} (${sg(sp)} sn/tur)`],
+  ['Trend',trendL,n>=3?`${sg(slope)} sn/tur`:'en az 3 tur gerekli'],
+  o.target?['Hedef tutturma',`${hit}/${n}`,`%${Math.round(hit/n*100)} tur hedefte`]:null,
+  (o.live&&exp>n)?['Tahmini bitiş',fmt(laps[n-1]+(exp-n)*avg),`${exp} tur (${o.distance} m) varsayımıyla`]:null
+ ].filter(Boolean);
+ const v=[];
+ v.push(splitL==='Dengeli'?'Tempo iki yarıda dengeli.':splitL==='Negatif split'?`Negatif split: ikinci yarı turlar ortalama ${(Math.abs(sp)/1000).toFixed(2)} sn daha hızlı. Tempo yönetimi iyi.`:`Pozitif split: ikinci yarı turlar ortalama ${(sp/1000).toFixed(2)} sn daha yavaş. İlk yarı fazla hızlı çıkılmış olabilir ya da yorulma var.`);
+ if(n>=3&&trendL==='Yavaşlıyor')v.push('Tur süreleri giderek uzuyor; dayanıklılık / tempo çalışması düşünülebilir.');
+ if(cv>=4)v.push('Turlar arası fark yüksek; tempo dalgalanıyor (dönüş, duvar ya da nefes düzenine bakılabilir).');
+ if(o.target)v.push(hit===n?'Tüm turlar hedefte. 👏':avg<=o.target?'Ortalama hedefin içinde ama bazı turlar hedefi aşmış.':`Ortalama hedefin ${(Math.abs(avg-o.target)/1000).toFixed(2)} sn üstünde.`);
+ return `<div class="mg">${tiles.map(([a,b,c])=>`<div class="mt"><small>${a}</small><b>${b}</b><i>${c}</i></div>`).join('')}</div>${tempoChart(d,o.target,avg)}<div class="muted sm">— tur süresi${o.target?' · - - hedef':''} · ··· ortalama</div>${v.map(x=>`<div class="note">${x}</div>`).join('')}`}
+
+/* ---------- giriş / kayıt ---------- */
+async function hash(pw,salt){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ let h=5381;for(const ch of salt+pw)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return'x'+h}
+function renderAuth(mode='login'){const reg=mode==='reg';
+ $('#root').innerHTML=`<div class="auth"><div class="logo">🏊</div><h1>SwimTimer</h1><p class="muted">Yüzme kronometresi &amp; antrenör defteri</p>
+ <div class="card"><div class="seg"><button class="${reg?'':'on'}" data-act="authmode" data-v="login">Giriş</button><button class="${reg?'on':''}" data-act="authmode" data-v="reg">Kayıt ol</button></div>
+ <label>Kullanıcı adı</label><input id="au" autocomplete="username" autocapitalize="none" autocorrect="off">
+ <label>Şifre</label><input id="ap" type="password" autocomplete="${reg?'new-password':'current-password'}">
+ ${reg?'<label>Şifre (tekrar)</label><input id="ap2" type="password" autocomplete="new-password">':''}
+ <div id="aerr" class="err"></div>
+ <button class="btn pri big full" data-act="${reg?'register':'login'}">${reg?'Hesap oluştur':'Giriş yap'}</button></div>
+ <p class="muted sm">Veriler bu cihazın tarayıcısında saklanır. Düzenli yedek al: Ayarlar → Yedek.</p></div>`}
+function enter(u){user=u;LS.set('sw_session',u);data=LS.get('sw_data_'+u,null)||defData();const d=defData();
+ data.settings={...d.settings,...(data.settings||{})};['swimmers','sessions','notes'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
+ timer=LS.get('sw_timer_'+u,null)||defTimer();timer.lanes.forEach(l=>{l.notes=l.notes||{}});renderApp();wake()}
+function renderApp(){$('#root').innerHTML=`<header><div class="brand">🏊 SwimTimer</div><div class="who">${esc(user)}</div></header><main id="view"></main><nav>${[['timer','⏱','Kronometre'],['sessions','📋','Antrenman'],['swimmers','👥','Sporcular'],['notes','📝','Notlar'],['settings','⚙️','Ayarlar']].map(([v,i,t])=>`<button data-act="tab" data-v="${v}"><span>${i}</span>${t}</button>`).join('')}</nav>`;show()}
+function show(){const v=$('#view');if(!v)return;v.innerHTML=({timer:vTimer,sessions:vSessions,swimmers:vSwimmers,notes:vNotes,settings:vSettings})[tab]();$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab))}
+
+/* ---------- kronometre ---------- */
+let wl=null;
+async function wake(){try{if(data&&data.settings.wake&&timer&&timer.running&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function unwake(){try{wl&&wl.release()}catch(e){}wl=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+function addLane(sid,name,target){const l={id:uid(),sid,name,target:target||null,laps:[],notes:{},done:false,final:null,all:false};timer.lanes.push(l);return l}
+function start(){if(!timer.lanes.length)addLane(null,'Kulvar 1');timer.start=Date.now();timer.running=true;saveTimer();wake()}
+function pause(){if(!timer.running)return;timer.acc=el();timer.running=false;timer.start=0;saveTimer();unwake()}
+function vTimer(){const T=timer,m=T.meta,started=T.running||T.acc>0,allDone=T.lanes.length&&T.lanes.every(l=>l.done);
+ const free=data.swimmers.filter(s=>!T.lanes.some(l=>l.sid===s.id));
+ return `<div class="clockbox"><div id="clock" class="clock">${fmt(el(),1)}</div><div class="sub">${T.running?'● Çalışıyor':started?'Duraklatıldı':'Hazır'}</div></div>
+<div class="ctrl"><button class="btn ${T.running?'warn':'go'} big" data-act="toggle" ${allDone&&!T.running?'disabled':''}>${T.running?'DURDUR':started?'DEVAM':'BAŞLAT'}</button><button class="btn" data-act="reset">Sıfırla</button><button class="btn pri" data-act="openSave" ${started?'':'disabled'}>Kaydet</button></div>
+<div class="card"><input data-meta="title" placeholder="Antrenman başlığı (isteğe bağlı)" value="${esc(m.title)}">
+<div class="row3"><select data-meta="stroke">${STROKES.map(s=>`<option ${s===m.stroke?'selected':''}>${s}</option>`).join('')}</select><input data-meta="distance" type="number" inputmode="numeric" min="1" value="${m.distance}" aria-label="Mesafe (m)" placeholder="Mesafe m"><select data-meta="pool"><option value="25" ${+m.pool===25?'selected':''}>25 m havuz</option><option value="50" ${+m.pool===50?'selected':''}>50 m havuz</option></select></div></div>
+<div class="card"><div class="row"><select id="addSw"><option value="">Sporcu seç…</option>${free.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn" data-act="addLane">Ekle</button></div><button class="btn full" data-act="addAnon">+ İsimsiz kulvar</button>${T.lanes.length?'<button class="btn full" data-act="setTargetAll">🎯 Tüm kulvarlara hedef tur süresi</button>':''}</div>
+${T.lanes.map(laneCard).join('')||'<div class="empty">Sporcu veya kulvar ekle (en fazla '+MAX_LANES+'), ya da doğrudan BAŞLAT’a bas.</div>'}`}
+function laneCard(l,i){const n=l.laps.length,st=n?lapStat(l.laps):null,off=!timer.running||l.done,exp=Math.round((+timer.meta.distance||0)/(+timer.meta.pool||25)),proj=(st&&n>=2&&exp>n&&!l.done)?` · Tahmini bitiş <b>${fmt(l.laps[n-1]+(exp-n)*st.avg)}</b>`:'',last=n?l.laps[n-1]-(n>1?l.laps[n-2]:0):0,lc=l.target&&n?(last<=l.target?'okc':'overc'):'';
+ return `<div class="lane ${l.done?'done':''}"><div class="lh"><div><b>${i+1}. ${esc(l.name)}</b> ${l.done?'<span class="pill">Bitti</span>':''}${l.target?` <span class="tag">🎯 ${fmt(l.target)}/tur</span>`:''}</div><div class="ltm" data-live="${l.id}">${l.done?fmt(l.final):fmt(el())}</div></div>
+<div class="lb"><button class="btn lap" data-fast data-act="lap" data-id="${l.id}" ${off?'disabled':''}>TUR<small>${n}/${MAX_LAPS}</small></button><div class="side"><div class="cur">Tur: <span data-cur="${l.id}">${l.done?'—':fmt(el()-(n?l.laps[n-1]:0))}</span></div><div class="cur">${n?`Son: <b class="${lc}">${fmt(last)}</b>${l.target?` <span class="${lc}">${sg(last-l.target)}</span>`:''}`:'&nbsp;'}</div><button class="btn" data-act="finish" data-id="${l.id}" ${off?'disabled':''}>BİTİR</button></div></div>
+${st?`<div class="stat">En iyi tur <b>${fmt(st.min)}</b> · Ortalama <b>${fmt(st.avg)}</b>${proj}</div>`:''}
+${lapTable(l.laps,l.notes,{live:1,id:l.id,all:l.all,target:l.target})}
+<div class="lf"><button class="mini" data-act="setTarget" data-id="${l.id}">🎯 ${l.target?'Hedefi değiştir':'Hedef süre'}</button>${n>=2?`<button class="mini" data-act="tempo" data-id="${l.id}">📈 Tempo</button>`:''}${n>4?`<button class="mini" data-act="allLaps" data-id="${l.id}">${l.all?'Daha az göster':'Tüm turlar ('+n+')'}</button>`:''}${!timer.running&&timer.acc===0?`<button class="mini bad" data-act="rmLane" data-id="${l.id}">Kulvarı kaldır</button>`:''}</div></div>`}
+function lapTable(laps,notes,o={}){if(!laps.length)return'<div class="muted sm pad">Henüz tur yok</div>';
+ const d=laps.map((t,i)=>t-(i?laps[i-1]:0));let mn=Infinity,mx=-Infinity;d.forEach(x=>{if(x<mn)mn=x;if(x>mx)mx=x});
+ let ix=laps.map((_,i)=>i);const total=ix.length;if(o.live&&!o.all)ix=ix.slice(-4);if(o.live)ix.reverse();
+ return `<table class="tbl"><thead><tr><th>#</th><th>Tur</th><th>Toplam</th><th>Fark</th><th>Not</th></tr></thead><tbody>${ix.map(i=>{
+  const df=i?d[i]-d[i-1]:null;
+  const dt=df==null?'':`<span class="${df>0?'neg':df<0?'pos':''}">${df>0?'+':df<0?'−':''}${(Math.abs(df)/1000).toFixed(2)}</span>`;
+  const cls=total>1?(d[i]===mn?'best':d[i]===mx?'worst':''):'';
+  const nt=notes&&notes[i]?esc(notes[i]):'';
+  const ed=o.live?` data-act="lapnote" data-id="${o.id}" data-i="${i}"`:'';
+  return `<tr class="${cls}"><td>${i+1}</td><td><b>${fmt(d[i])}</b>${o.target?` <span class="${d[i]<=o.target?'pos':'neg'}">${d[i]<=o.target?'✓':'▲'}</span>`:''}</td><td>${fmt(laps[i])}</td><td>${dt}</td><td class="nt"${ed}>${nt||(o.live?'📝':'')}</td></tr>`}).join('')}</tbody></table>`}
+function tick(){const c=$('#clock');if(c&&timer){const e=el();c.textContent=fmt(e,1);
+ $$('[data-live]').forEach(n=>{const l=lane(n.dataset.live);if(l&&!l.done)n.textContent=fmt(e)});
+ $$('[data-cur]').forEach(n=>{const l=lane(n.dataset.cur);if(l&&!l.done){const c=e-(l.laps.length?l.laps[l.laps.length-1]:0);n.textContent=fmt(c);n.classList.toggle('over',!!l.target&&c>l.target)}})}
+ requestAnimationFrame(tick)}
+
+function openSave(){if(timer.running)pause();const m=timer.meta;sv={stars:{}};
+ modal(`<h3>Antrenmanı kaydet</h3><label>Başlık</label><input id="sv-t" value="${esc(m.title||'Antrenman '+dShort(Date.now()))}"><label>Antrenman notu</label><textarea id="sv-n" rows="3" placeholder="Genel değerlendirme, set bilgisi..."></textarea>
+ ${timer.lanes.map(l=>{const f=laneFinal(l);return `<div class="lane-s"><b>${esc(l.name)}</b> <span class="muted">${f!=null?fmt(f):'—'} · ${l.laps.length} tur</span><div id="st-${l.id}">${starBtns(l.id,0)}</div><input id="ln-${l.id}" placeholder="${esc(l.name)} için not (derece, teknik, hedef...)"></div>`}).join('')}
+ <button class="btn pri big full" data-act="doSave">Kaydet</button>`)}
+const starBtns=(id,n)=>[1,2,3,4,5].map(i=>`<button class="stbtn" data-act="star" data-id="${id}" data-v="${i}">${i<=n?'★':'☆'}</button>`).join('');
+
+/* ---------- antrenmanlar ---------- */
+function vSessions(){return `<h2>Antrenmanlar</h2><div class="row"><input id="sq" placeholder="Ara: başlık, stil, sporcu" value="${esc(ui.sq)}"><select id="sf"><option value="">Tüm sporcular</option>${data.swimmers.map(s=>`<option value="${s.id}" ${ui.sf===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div id="slist">${sessList()}</div>`}
+function sessList(){const q=ui.sq.toLowerCase();
+ const L=data.sessions.filter(s=>(!ui.sf||s.lanes.some(l=>l.sid===ui.sf))&&(!q||(s.title+' '+s.stroke+' '+s.distance+' '+s.lanes.map(l=>l.name).join(' ')).toLowerCase().includes(q)));
+ if(!L.length)return'<div class="empty">Kayıtlı antrenman yok. Kronometreden bir antrenman kaydet.</div>';
+ return L.map(s=>{const top=rank(s.lanes).filter(l=>l.final!=null).slice(0,3);
+  return `<div class="item" data-act="openSession" data-id="${s.id}"><div><b>${esc(s.title)}</b><div class="muted sm">${dFull(s.date)} · ${esc(s.stroke)} ${s.distance} m · ${s.pool} m havuz</div><div class="res3">${top.map((l,i)=>`${MED[i]} ${esc(l.name)} ${fmt(l.final)}`).join(' &nbsp; ')||'Süre kaydı yok'}</div></div><span>›</span></div>`}).join('')}
+function isPR(s,l){if(l.sid==null||l.final==null)return false;let best=Infinity;
+ data.sessions.forEach(x=>{if(x.stroke===s.stroke&&x.distance===s.distance&&x.pool===s.pool)x.lanes.forEach(y=>{if(y.sid===l.sid&&y.final!=null&&y.final<best)best=y.final})});return l.final<=best}
+function sessionModal(id){closeAll();const s=data.sessions.find(x=>x.id===id);if(!s)return;
+ modal(`<h3>${esc(s.title)}</h3><div class="muted">${dFull(s.date)} · ${esc(s.stroke)} ${s.distance} m · ${s.pool} m havuz</div>${s.note?`<div class="note">${esc(s.note)}</div>`:''}
+ ${rank(s.lanes).map((l,i)=>`<div class="res"><div class="rh"><span class="medal">${l.final!=null?(MED[i]||(i+1)+'.'):'–'}</span><b>${esc(l.name)}</b><span class="rt">${l.final!=null?fmt(l.final):'—'}</span></div>${l.stars?`<div class="stars">${stars(l.stars)}</div>`:''}${isPR(s,l)?'<span class="pill pr">🏅 PR</span>':''}${l.note?`<div class="note">${esc(l.note)}</div>`:''}<details><summary>Tempo analizi${l.target?' · 🎯 '+fmt(l.target)+'/tur':''}</summary>${tempoHtml(l.laps,{target:l.target,distance:s.distance})}</details><details><summary>Turlar (${l.laps.length})</summary>${lapTable(l.laps,l.lapNotes,{target:l.target})}</details></div>`).join('')}
+ <h4>Notlar</h4>${notesFor('session',s.id)}<button class="btn full" data-act="addNoteFor" data-type="session" data-id="${s.id}">＋ Bu antrenmana not ekle</button>
+ <div class="row" style="margin-top:14px"><button class="btn" data-act="csvOne" data-id="${s.id}">CSV indir</button><button class="btn bad" data-act="delSession" data-id="${s.id}">Antrenmanı sil</button></div>`)}
+
+/* ---------- sporcular ---------- */
+function prs(sid){const m={};data.sessions.forEach(s=>s.lanes.forEach(l=>{if(l.sid!==sid||l.final==null)return;const k=`${s.stroke}|${s.distance}|${s.pool}`;if(!m[k]||l.final<m[k].t)m[k]={t:l.final,d:s.date,s}}));return Object.values(m).sort((a,b)=>b.d-a.d)}
+function vSwimmers(){return `<h2>Sporcular</h2><div class="card"><div class="row"><input id="swn" placeholder="Sporcu adı soyadı"><button class="btn pri" data-act="addSw">Ekle</button></div></div>
+ ${data.swimmers.length?data.swimmers.map(w=>{const cnt=data.sessions.filter(s=>s.lanes.some(l=>l.sid===w.id)).length;return `<div class="item" data-act="openSw" data-id="${w.id}"><div><b>${esc(w.name)}</b><div class="muted sm">${cnt} antrenman · ${prs(w.id).length} PR</div></div><span>›</span></div>`}).join(''):'<div class="empty">Henüz sporcu yok. Yukarıdan ekle.</div>'}`}
+function swModal(id){closeAll();const w=data.swimmers.find(x=>x.id===id);if(!w)return;
+ const recent=[];data.sessions.forEach(s=>s.lanes.forEach(l=>{if(l.sid===id)recent.push({s,l})}));
+ modal(`<h3>${esc(w.name)}</h3>${w.target?`<div class="muted sm">🎯 Son hedef tur süresi: <b>${fmt(w.target)}</b></div>`:''}
+ <h4>Kişisel rekorlar</h4>${prs(id).map(p=>`<div class="rh" style="padding:4px 0"><span>${esc(p.s.stroke)} ${p.s.distance} m <span class="muted sm">(${p.s.pool} m havuz · ${dShort(p.d)})</span></span><span class="rt" style="font-size:17px">${fmt(p.t)}</span></div>`).join('')||'<div class="muted sm">Henüz süre kaydı yok</div>'}
+ <h4>Son antrenmanlar</h4>${recent.slice(0,10).map(({s,l})=>`<div class="rh" style="padding:4px 0"><span>${dShort(s.date)} · ${esc(s.title)} <span class="muted sm">${esc(s.stroke)} ${s.distance}</span> ${l.stars?`<span class="stars">${stars(l.stars)}</span>`:''}</span><b style="margin-left:auto">${l.final!=null?fmt(l.final):'—'}</b></div>${l.note?`<div class="note">${esc(l.note)}</div>`:''}`).join('')||'<div class="muted sm">Antrenman yok</div>'}
+ <h4>Notlar</h4>${notesFor('swimmer',id)}<button class="btn full" data-act="addNoteFor" data-type="swimmer" data-id="${id}">＋ Sporcuya not ekle</button>
+ <div class="row" style="margin-top:14px"><button class="btn" data-act="renameSw" data-id="${id}">Adı düzenle</button><button class="btn bad" data-act="delSw" data-id="${id}">Sporcuyu sil</button></div>`)}
+
+/* ---------- notlar ---------- */
+const targetLabel=n=>n.type==='general'?'Genel':n.type==='swimmer'?'👤 '+esc((data.swimmers.find(x=>x.id===n.tid)||{name:'(silinmiş sporcu)'}).name):'📋 '+esc((data.sessions.find(x=>x.id===n.tid)||{title:'(silinmiş antrenman)'}).title);
+function noteItem(n,withT){return `<div class="note"><div class="nh"><span><span class="tag">${esc(n.tag||'Genel')}</span> ${withT?targetLabel(n)+' · ':''}${dFull(n.ts)}</span><span><a data-act="editNote" data-id="${n.id}" style="cursor:pointer">✎</a> &nbsp; <a data-act="delNote" data-id="${n.id}" style="cursor:pointer">🗑</a></span></div>${esc(n.text)}</div>`}
+function notesFor(type,tid){const L=data.notes.filter(n=>n.type===type&&n.tid===tid).sort((a,b)=>b.ts-a.ts);return L.length?L.map(n=>noteItem(n,false)).join(''):'<div class="muted sm">Not yok</div>'}
+function vNotes(){return `<h2>Notlar</h2><button class="btn pri big full" data-act="newNote" style="margin:0">＋ Yeni not</button>
+ <div class="chips">${[['all','Tümü'],['general','Genel'],['swimmer','Sporcu'],['session','Antrenman']].map(([v,t])=>`<button class="chip ${ui.nf===v?'on':''}" data-act="nf" data-v="${v}">${t}</button>`).join('')}</div>
+ <input id="nq" placeholder="Notlarda ara" value="${esc(ui.nq)}"><div id="nlist">${noteList()}</div>`}
+function noteList(){const q=ui.nq.toLowerCase();const L=data.notes.filter(n=>(ui.nf==='all'||n.type===ui.nf)&&(!q||(n.text+' '+n.tag+' '+targetLabel(n)).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
+ return L.length?L.map(n=>noteItem(n,true)).join(''):'<div class="empty">Not bulunamadı.</div>'}
+function noteModal(pre,edit){const n=edit||{type:(pre&&pre.type)||'general',tid:(pre&&pre.tid)||null,tag:'Genel',text:''};
+ modal(`<h3>${edit?'Notu düzenle':'Yeni not'}</h3><label>Not kime / neye ait?</label><select id="nt-type"><option value="general">Genel (kimseye bağlı değil)</option><option value="swimmer">Sporcu</option><option value="session">Antrenman</option></select><div style="margin-top:8px"><select id="nt-id"></select></div>
+ <label>Kategori / etiket (kendin de yazabilirsin)</label><input id="nt-tag" list="tags" value="${esc(n.tag)}"><datalist id="tags">${TAGS.map(t=>`<option value="${t}">`).join('')}</datalist>
+ <label>Not</label><textarea id="nt-text" rows="5" placeholder="Not, derece, hedef...">${esc(n.text)}</textarea>
+ <button class="btn pri big full" data-act="saveNote" data-id="${edit?edit.id:''}">Kaydet</button>`);
+ $('#nt-type').value=n.type;fillNt(n.tid)}
+function fillNt(sel){const t=$('#nt-type').value,s=$('#nt-id');if(!s)return;s.style.display=t==='general'?'none':'';
+ s.innerHTML=t==='swimmer'?data.swimmers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join(''):t==='session'?data.sessions.map(x=>`<option value="${x.id}">${esc(x.title)} · ${dShort(x.date)}</option>`).join(''):'';if(sel)s.value=sel}
+
+/* ---------- ayarlar / yedek ---------- */
+function backupJSON(){return JSON.stringify({app:'swimtimer',v:1,user,exported:Date.now(),data},null,1)}
+const bkName=()=>`swimtimer-${user}-${new Date().toISOString().slice(0,10)}.json`;
+async function doBackup(mode){const text=backupJSON();let ok;
+ if(mode==='dir')ok=await saveToFolder(bkName(),text);else ok=await saveFile(bkName(),text,'application/json',mode==='share');
+ if(ok){data.settings.lastBackup=Date.now();saveData();toast('Yedek alındı ✓');if(tab==='settings')show()}}
+function csv(sessions){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['Tarih','Antrenman','Stil','Mesafe (m)','Havuz (m)','Sıra','Sporcu','Süre','Yıldız','Not','Tur sayısı','Turlar (sn)','Hedef tur (sn)','Hedefe uyan tur']];
+ sessions.forEach(s=>rank(s.lanes).forEach((l,i)=>rows.push([dFull(s.date),s.title,s.stroke,s.distance,s.pool,l.final!=null?i+1:'',l.name,l.final!=null?fmt(l.final):'',l.stars||'',l.note||'',l.laps.length,l.laps.map((t,j)=>((t-(j?l.laps[j-1]:0))/1000).toFixed(2)).join(' '),l.target?(l.target/1000).toFixed(2):'',l.target?l.laps.filter((t,j)=>t-(j?l.laps[j-1]:0)<=l.target).length:''])));
+ return'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
+function vSettings(){const st=data.settings,kb=Math.round(JSON.stringify(data).length/1024),pct=Math.min(100,kb/50);
+ return `<h2>Ayarlar</h2>
+ <div class="card"><b>Hesap:</b> ${esc(user)}<button class="btn full" data-act="logout">Çıkış yap</button></div>
+ <div class="card"><h4 style="margin-top:0">Kronometre</h4><label class="sw"><input type="checkbox" data-set="wake" ${st.wake?'checked':''}> Çalışırken ekran kapanmasın</label>
+ <div class="muted sm">Tur belleği: kulvar başına <b>${MAX_LAPS}</b> tur (300’den yükseltildi) · aynı anda en fazla ${MAX_LANES} kulvar.</div></div>
+ <div class="card"><h4 style="margin-top:0">Yedek / dosyaya kaydet</h4>
+ <div class="muted sm">${st.lastBackup?'Son yedek: '+dFull(st.lastBackup):'Henüz yedek alınmadı.'}</div>
+ <button class="btn full pri" data-act="backup" data-m="dl">Yedeği indir (.json)</button>
+ <button class="btn full" data-act="backup" data-m="share">Paylaş / Dosyalar’a kaydet (telefon)</button>
+ ${window.showDirectoryPicker?'<button class="btn full" data-act="backup" data-m="dir">Klasör seçip kaydet (bilgisayar)</button>':''}
+ <button class="btn full" data-act="csvAll">Tüm antrenmanlar CSV (Excel)</button>
+ <label class="sw"><input type="checkbox" data-set="autoBackup" ${st.autoBackup?'checked':''}> Antrenman kaydedilince otomatik yedek al</label>
+ <button class="btn full" data-act="import" data-m="merge">Yedekten içe aktar (birleştir)</button>
+ <button class="btn full" data-act="import" data-m="replace">Yedekten içe aktar (mevcut verinin yerine)</button></div>
+ <div class="card"><h4 style="margin-top:0">Uygulama / çevrimdışı</h4>
+ <div class="muted sm">${swReady?'✓ Çevrimdışı kullanıma hazır':swOk?'Çevrimdışı hazırlanıyor… Bir kez internetle açık kalman yeterli.':'Çevrimdışı mod için siteyi GitHub Pages (https) adresinden aç.'} · şu an ${navigator.onLine?'çevrimiçi':'çevrimdışı'}</div>
+ ${dip?'<button class="btn full pri" data-act="install">Uygulamayı yükle</button>':''}
+ <div class="muted sm" style="margin-top:8px">iPhone: Safari → Paylaş → “Ana Ekrana Ekle”. Android: Chrome menüsü → “Uygulamayı yükle”.</div></div>
+ <div class="card"><h4 style="margin-top:0">Depolama</h4><div class="muted sm">${kb} KB / ~5000 KB kullanıldı · ${data.sessions.length} antrenman, ${data.swimmers.length} sporcu, ${data.notes.length} not</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+ <div class="card"><h4 style="margin-top:0">Tehlikeli bölge</h4><button class="btn bad full" data-act="wipe">Tüm verilerimi sil</button><button class="btn bad full" data-act="delAcc">Hesabı sil</button></div>`}
+
+/* ---------- eylemler ---------- */
+const A={
+ tab(d){tab=d.v;show();window.scrollTo(0,0)},
+ close(d,e){e.closest('.ov')?.remove();if(!$('.ov')){ui.back=null;show()}},
+ authmode(d){renderAuth(d.v)},
+ async register(){const err=m=>$('#aerr').textContent=m,u=$('#au').value.trim().toLowerCase(),p=$('#ap').value,p2=$('#ap2').value;
+  if(u.length<3)return err('Kullanıcı adı en az 3 karakter olmalı');if(p.length<4)return err('Şifre en az 4 karakter olmalı');if(p!==p2)return err('Şifreler aynı değil');
+  const us=LS.get('sw_users',{});if(us[u])return err('Bu kullanıcı adı zaten var');const salt=uid();us[u]={salt,hash:await hash(p,salt),created:Date.now()};if(LS.set('sw_users',us))enter(u)},
+ async login(){const err=m=>$('#aerr').textContent=m,u=$('#au').value.trim().toLowerCase(),p=$('#ap').value,us=LS.get('sw_users',{}),x=us[u];
+  if(!x)return err('Kullanıcı bulunamadı');if(await hash(p,x.salt)!==x.hash)return err('Şifre yanlış');enter(u)},
+ logout(){pause();LS.del('sw_session');user=data=timer=null;renderAuth()},
+ toggle(){timer.running?pause():start();show()},
+ reset(){if(timer.acc>0&&!confirm('Kronometre ve turlar sıfırlansın mı? (Kaydetmediysen kaybolur)'))return;pause();timer.acc=0;timer.start=0;timer.lanes.forEach(l=>{l.laps=[];l.notes={};l.done=false;l.final=null;l.all=false});saveTimer();show()},
+ addLane(){const id=$('#addSw').value;if(!id)return toast('Önce sporcu seç');if(timer.lanes.length>=MAX_LANES)return toast('En fazla '+MAX_LANES+' kulvar');const w=data.swimmers.find(x=>x.id===id);addLane(id,w.name,w.target);saveTimer();show()},
+ addAnon(){if(timer.lanes.length>=MAX_LANES)return toast('En fazla '+MAX_LANES+' kulvar');addLane(null,'Kulvar '+(timer.lanes.length+1));saveTimer();show()},
+ rmLane(d){timer.lanes=timer.lanes.filter(l=>l.id!==d.id);saveTimer();show()},
+ lap(d){const l=lane(d.id);if(!l||!timer.running||l.done)return;const t=el();
+  if(l.laps.length&&t-l.laps[l.laps.length-1]<300)return;
+  if(l.laps.length>=MAX_LAPS)return toast('Tur belleği dolu ('+MAX_LAPS+'). BİTİR’e bas.');
+  const dl=t-(l.laps.length?l.laps[l.laps.length-1]:0);
+  l.laps.push(t);vib(l.target&&dl>l.target?[40,50,40]:15);saveTimer();show()},
+ finish(d){const l=lane(d.id);if(!l||l.done||!timer.running)return;const t=el();if(l.laps.length<MAX_LAPS)l.laps.push(t);l.final=t;l.done=true;vib(40);
+  if(timer.lanes.every(x=>x.done))pause();saveTimer();show()},
+ allLaps(d){const l=lane(d.id);l.all=!l.all;show()},
+ async setTarget(d){const l=lane(d.id);if(!l)return;const v=await askText('Hedef tur süresi (örn. 32.5 veya 1:05.30) — boş = kaldır',l.target?fmt(l.target):'');if(v===null)return;const ms=parseTime(v);if(Number.isNaN(ms))return toast('Geçersiz süre. Örnek: 32.5 veya 1:05.30');
+  l.target=ms;if(l.sid){const w=data.swimmers.find(x=>x.id===l.sid);if(w){w.target=ms;saveData()}}saveTimer();show()},
+ async setTargetAll(){const v=await askText('Tüm kulvarlar için hedef tur süresi (örn. 32.5) — boş = kaldır','');if(v===null)return;const ms=parseTime(v);if(Number.isNaN(ms))return toast('Geçersiz süre. Örnek: 32.5 veya 1:05.30');
+  timer.lanes.forEach(l=>{l.target=ms;const w=l.sid&&data.swimmers.find(x=>x.id===l.sid);if(w)w.target=ms});saveData();saveTimer();show()},
+ tempo(d){const l=lane(d.id);if(!l)return;const m=timer.meta,pool=+m.pool||25;modal(`<h3>Tempo analizi · ${esc(l.name)}</h3><div class="muted sm">${l.laps.length} tur · anlık görüntü</div>${tempoHtml(l.laps,{target:l.target,live:!l.done,exp:Math.round((+m.distance||0)/pool),distance:+m.distance||0})}`)},
+ async lapnote(d){const l=lane(d.id),i=+d.i;const v=await askText(`${l.name} · ${i+1}. tur notu`,l.notes[i]||'');if(v===null)return;if(v)l.notes[i]=v;else delete l.notes[i];saveTimer();show()},
+ openSave,
+ star(d){const n=+d.v;sv.stars[d.id]=sv.stars[d.id]===n?0:n;$('#st-'+d.id).innerHTML=starBtns(d.id,sv.stars[d.id])},
+ doSave(){const m=timer.meta;
+  const s={id:uid(),date:Date.now(),title:$('#sv-t').value.trim()||'Antrenman',stroke:m.stroke,distance:+m.distance||0,pool:+m.pool,note:$('#sv-n').value.trim(),
+   lanes:timer.lanes.map(l=>({id:l.id,sid:l.sid,name:l.name,laps:l.laps.slice(),final:laneFinal(l),stars:sv.stars[l.id]||0,note:(($('#ln-'+l.id)||{}).value||'').trim(),lapNotes:{...l.notes},target:l.target||null}))};
+  data.sessions.unshift(s);Object.assign(data.settings,{stroke:m.stroke,distance:m.distance,pool:m.pool});
+  if(!saveData()){data.sessions.shift();return}
+  closeAll();pause();timer.acc=0;timer.start=0;timer.meta.title='';timer.lanes.forEach(l=>{l.laps=[];l.notes={};l.done=false;l.final=null;l.all=false});saveTimer();
+  toast('Antrenman kaydedildi ✓');if(data.settings.autoBackup)doBackup('dl');tab='sessions';show()},
+ openSession(d){ui.back=()=>sessionModal(d.id);ui.back()},
+ delSession(d){if(!confirm('Bu antrenman silinsin mi?'))return;data.sessions=data.sessions.filter(s=>s.id!==d.id);data.notes=data.notes.filter(n=>!(n.type==='session'&&n.tid===d.id));saveData();ui.back=null;closeAll();show()},
+ csvOne(d){const s=data.sessions.find(x=>x.id===d.id);saveFile(`antrenman-${new Date(s.date).toISOString().slice(0,10)}.csv`,csv([s]),'text/csv;charset=utf-8',false)},
+ csvAll(){if(!data.sessions.length)return toast('Kayıtlı antrenman yok');saveFile('swimtimer-antrenmanlar.csv',csv(data.sessions),'text/csv;charset=utf-8',false)},
+ addSw(){const i=$('#swn'),n=i.value.trim();if(!n)return toast('İsim yaz');data.swimmers.push({id:uid(),name:n,created:Date.now()});saveData();show();$('#swn').focus()},
+ openSw(d){ui.back=()=>swModal(d.id);ui.back()},
+ async renameSw(d){const w=data.swimmers.find(x=>x.id===d.id),v=await askText('Sporcu adı',w.name);if(!v)return;w.name=v;saveData();afterChange()},
+ delSw(d){if(!confirm('Sporcu ve sporcuya ait notlar silinsin mi? (Antrenman kayıtlarında adı kalır)'))return;data.swimmers=data.swimmers.filter(x=>x.id!==d.id);data.notes=data.notes.filter(n=>!(n.type==='swimmer'&&n.tid===d.id));saveData();ui.back=null;closeAll();show()},
+ newNote(){noteModal(null)},
+ addNoteFor(d){noteModal({type:d.type,tid:d.id})},
+ editNote(d){noteModal(null,data.notes.find(n=>n.id===d.id))},
+ delNote(d){if(!confirm('Not silinsin mi?'))return;data.notes=data.notes.filter(n=>n.id!==d.id);saveData();afterChange()},
+ saveNote(d){const type=$('#nt-type').value,tid=type==='general'?null:$('#nt-id').value,text=$('#nt-text').value.trim(),tag=$('#nt-tag').value.trim()||'Genel';
+  if(type!=='general'&&!tid)return toast(type==='swimmer'?'Önce sporcu ekle/seç':'Önce antrenman kaydet/seç');if(!text)return toast('Not boş olamaz');
+  if(d.id){const n=data.notes.find(x=>x.id===d.id);Object.assign(n,{type,tid,tag,text})}else data.notes.push({id:uid(),ts:Date.now(),type,tid,tag,text});
+  saveData();afterChange()},
+ nf(d){ui.nf=d.v;show()},
+ backup(d){doBackup(d.m==='dir'?'dir':d.m)},
+ import(d){ui.imode=d.m;$('#file').value='';$('#file').click()},
+ install(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{dip=null;show()})},
+ wipe(){if(!confirm('TÜM sporcu, antrenman ve notlar silinsin mi? Geri alınamaz.'))return;if(!confirm('Emin misin? Önce yedek aldığından emin ol.'))return;const s=data.settings;data=defData();data.settings=s;saveData();timer=defTimer();saveTimer();toast('Veriler silindi');show()},
+ delAcc(){if(!confirm('Hesap ve tüm veriler silinsin mi?'))return;if(!confirm('Bu işlem geri alınamaz. Devam?'))return;const us=LS.get('sw_users',{});delete us[user];LS.set('sw_users',us);LS.del('sw_data_'+user);LS.del('sw_timer_'+user);A.logout()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.dataset.fast!==undefined||t.disabled)return;const f=A[t.dataset.act];f&&f(t.dataset,t)});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-fast]');if(!t||t.disabled)return;const f=A[t.dataset.act];f&&f(t.dataset,t)});
+function onIn(e){const t=e.target;
+ if(t.dataset&&t.dataset.meta){const k=t.dataset.meta;timer.meta[k]=(k==='distance'||k==='pool')?(+t.value||0):t.value;saveTimer()}
+ else if(t.dataset&&t.dataset.set){data.settings[t.dataset.set]=t.type==='checkbox'?t.checked:t.value;saveData();if(t.dataset.set==='wake'&&!t.checked)unwake()}
+ else if(t.id==='sq'){ui.sq=t.value;$('#slist').innerHTML=sessList()}
+ else if(t.id==='sf'){ui.sf=t.value;$('#slist').innerHTML=sessList()}
+ else if(t.id==='nq'){ui.nq=t.value;$('#nlist').innerHTML=noteList()}
+ else if(t.id==='nt-type')fillNt()}
+document.addEventListener('input',onIn);document.addEventListener('change',onIn);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.closest('.auth input')){const b=$('.auth .btn.pri');b&&b.click()}else if(e.target.id==='swn')A.addSw()});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text()),d=j.data||j;if(!d||!Array.isArray(d.sessions)||!Array.isArray(d.swimmers))throw 0;
+  if(ui.imode==='replace'){if(!confirm('Mevcut verinin yerine yedek yüklensin mi?'))return;const s=data.settings;data={...defData(),...d,settings:{...s}};}
+  else{const add=(a,b)=>{const ids=new Set(a.map(x=>x.id));(b||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id))a.push(x)})};add(data.swimmers,d.swimmers);add(data.sessions,d.sessions);add(data.notes,d.notes);data.sessions.sort((a,b)=>b.date-a.date)}
+  if(saveData()){toast('İçe aktarıldı ✓');show()}}catch(err){toast('Geçerli bir SwimTimer yedek dosyası değil')}});
+
+/* ---------- çevrimdışı (PWA) ---------- */
+const swOk='serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
+let swReady=false,dip=null;
+const refreshSettings=()=>{if(user&&tab==='settings'&&!$('.ov'))show()};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;refreshSettings()});
+window.addEventListener('appinstalled',()=>{dip=null;toast('Uygulama yüklendi ✓');refreshSettings()});
+window.addEventListener('online',refreshSettings);window.addEventListener('offline',refreshSettings);
+if(swOk){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{swReady=true;refreshSettings()}).catch(()=>{})})}
+
+/* ---------- başlat ---------- */
+requestAnimationFrame(tick);
+const cu=LS.get('sw_session',null);
+if(cu&&LS.get('sw_users',{})[cu])enter(cu);else renderAuth();
+</script>
+</body>
+</html>
